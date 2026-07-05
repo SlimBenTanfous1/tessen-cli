@@ -1,0 +1,49 @@
+[project]
+name = "tessen"
+version = "0.1.0"
+description = "Security scanner for AI agent configurations (MCP servers, Claude Desktop, Cursor, Claude Code, Windsurf)."
+readme = "README.md"
+license = "MIT"
+authors = [
+    { name = "Slim Ben Tanfous", email = "slimbentanfous2002@gmail.com" }
+]
+requires-python = ">=3.11"
+keywords = ["security", "scanner", "mcp", "ai-agents", "claude", "cursor", "devsecops"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Information Technology",
+    "Topic :: Security",
+    "Topic :: Software Development :: Quality Assurance",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+dependencies = [
+    "pydantic>=2.13.4",
+    "pyyaml>=6.0.3",
+    "rich>=15.0.0",
+    "typer>=0.26.7",
+]
+
+[project.scripts]
+tessen = "tessen.cli:app"
+
+[project.urls]
+Homepage = "https://tessen.dev"
+Repository = "https://github.com/tessen-sec/tessen"
+Issues = "https://github.com/tessen-sec/tessen/issues"
+
+[build-system]
+requires = ["uv_build>=0.11.24,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.1.0",
+    "pytest>=9.1.1",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.15.19",
+]
