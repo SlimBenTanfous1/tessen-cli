@@ -122,7 +122,7 @@ class HookInjectionRule(Rule):
                         Finding(
                             rule_id=self.METADATA.id,
                             severity=Severity.CRITICAL,
-                            title=f"Remote code execution in server args",
+                            title="Remote code execution in server args",
                             message=(
                                 f"Argument {i} of server '{server_name}' contains "
                                 f"a pattern that fetches and executes remote code: "

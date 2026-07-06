@@ -8,7 +8,6 @@ import typer
 from rich.console import Console
 
 from tessen import __version__
-from tessen.models import ParseResult
 from tessen.output.human import render_findings, render_scan_summary
 from tessen.parsers.auto import auto_detect_and_parse
 from tessen.parsers.common import ParseError

@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import pytest
 
 from tessen.parsers.claude_desktop import parse_claude_desktop
 from tessen.rules.builtin import BUILTIN_RULES

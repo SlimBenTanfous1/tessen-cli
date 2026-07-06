@@ -44,7 +44,7 @@ class DangerousCommandRule(Rule):
                     Finding(
                         rule_id=self.METADATA.id,
                         severity=self.METADATA.severity,
-                        title=f"Shell interpreter used as MCP server command",
+                        title="Shell interpreter used as MCP server command",
                         message=(
                             f"Server '{server_name}' is launched with '{cmd}', a shell "
                             f"interpreter. The MCP client will execute whatever this "

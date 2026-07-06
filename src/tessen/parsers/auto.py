@@ -11,7 +11,6 @@ from pathlib import Path
 
 from tessen.parsers.claude_code import find_claude_code_config, parse_claude_code
 from tessen.parsers.claude_desktop import parse_claude_desktop
-from tessen.parsers.common import ParseError
 from tessen.parsers.cursor import find_cursor_config, parse_cursor
 from tessen.models import ParseResult
 
