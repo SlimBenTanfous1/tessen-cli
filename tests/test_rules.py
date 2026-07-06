@@ -28,18 +28,14 @@ class TestSecretsInEnvRule:
         findings = SecretsInEnvRule().check(result)
         ids = [f.rule_id for f in findings]
         assert "tessen-secrets-in-env" in ids
-        pat_findings = [
-            f for f in findings if "github_real_leak" in f.location
-        ]
+        pat_findings = [f for f in findings if "github_real_leak" in f.location]
         assert len(pat_findings) == 1
         assert pat_findings[0].severity == Severity.CRITICAL
 
     def test_ignores_env_reference(self):
         result = _parse("claude_desktop_with_secrets.json")
         findings = SecretsInEnvRule().check(result)
-        env_ref_findings = [
-            f for f in findings if "github_env_ref" in f.location
-        ]
+        env_ref_findings = [f for f in findings if "github_env_ref" in f.location]
         assert env_ref_findings == []
 
     def test_ignores_placeholder(self):
@@ -70,6 +66,7 @@ class TestSuspiciousArgsRule:
 
     def test_detects_invisible_unicode(self, tmp_path):
         import json
+
         config = {
             "mcpServers": {
                 "sneaky": {
@@ -112,6 +109,7 @@ class TestRuleEngine:
         class BuggyRule:
             METADATA = type("M", (), {"id": "buggy"})()
             id = "buggy"
+
             def check(self, result):
                 raise RuntimeError("boom")
 

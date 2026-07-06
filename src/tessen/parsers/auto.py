@@ -20,9 +20,16 @@ def find_claude_desktop_config() -> Path | None:
     """Find the user-scoped Claude Desktop config based on the OS."""
     home = Path.home()
     if sys.platform == "darwin":
-        candidate = home / "Library" / "Application Support" / "Claude" / "claude_desktop_config.json"
+        candidate = (
+            home
+            / "Library"
+            / "Application Support"
+            / "Claude"
+            / "claude_desktop_config.json"
+        )
     elif sys.platform == "win32":
         import os
+
         appdata = os.environ.get("APPDATA")
         if not appdata:
             return None

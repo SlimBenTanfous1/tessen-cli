@@ -23,13 +23,12 @@ class RuleEngine:
                 # A buggy rule should never crash the whole scan.
                 # Log and continue — but re-raise in dev mode later.
                 import warnings
+
                 warnings.warn(f"Rule '{rule.id}' raised {type(e).__name__}: {e}")
                 continue
 
         # Sort: highest severity first, then by rule_id, then by location.
-        findings.sort(
-            key=lambda f: (-f.severity.rank, f.rule_id, f.location)
-        )
+        findings.sort(key=lambda f: (-f.severity.rank, f.rule_id, f.location))
         return findings
 
     def run_many(self, results: list[ParseResult]) -> dict[str, list[Finding]]:

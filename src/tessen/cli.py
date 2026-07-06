@@ -67,13 +67,16 @@ def scan(
         resolve_path=True,
     ),
     client: str | None = typer.Option(
-        None, "--client", "-c",
+        None,
+        "--client",
+        "-c",
         help="Force a specific parser: claude_desktop, claude_code, or cursor.",
     ),
     fail_on: str = typer.Option(
-        "high", "--fail-on",
+        "high",
+        "--fail-on",
         help="Exit non-zero if any finding at or above this severity is found. "
-             "One of: critical, high, medium, low, never.",
+        "One of: critical, high, medium, low, never.",
     ),
 ) -> None:
     """Scan MCP configurations for vulnerabilities."""

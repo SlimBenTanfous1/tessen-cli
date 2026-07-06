@@ -61,10 +61,14 @@ def test_find_cursor_config_walks_up(tmp_path):
 
 def test_auto_detect_finds_project_configs(tmp_path):
     # Create both .mcp.json and .cursor/mcp.json
-    (tmp_path / ".mcp.json").write_text(json.dumps({"mcpServers": {"a": {"command": "echo"}}}))
+    (tmp_path / ".mcp.json").write_text(
+        json.dumps({"mcpServers": {"a": {"command": "echo"}}})
+    )
     cursor_dir = tmp_path / ".cursor"
     cursor_dir.mkdir()
-    (cursor_dir / "mcp.json").write_text(json.dumps({"mcpServers": {"b": {"command": "echo"}}}))
+    (cursor_dir / "mcp.json").write_text(
+        json.dumps({"mcpServers": {"b": {"command": "echo"}}})
+    )
 
     results = auto_detect_and_parse(start=tmp_path)
     client_types = {r.client_type for r in results}
