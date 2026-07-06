@@ -1,5 +1,7 @@
 # tessen
 
+![CI](https://github.com/SlimBenTanfous1/tessen-cli/actions/workflows/ci.yml/badge.svg)
+
 **Security scanner for AI agent configurations.**
 
 Tessen scans MCP (Model Context Protocol) configurations — the files that tell Claude Desktop, Claude Code, Cursor, and Windsurf which tools to load — for vulnerabilities that current tooling misses: plaintext credentials, dangerous invocation patterns, invisible Unicode instruction carriers, and filesystem-wide access grants.
@@ -10,7 +12,7 @@ Point it at your config, get findings in seconds, wire it into CI to keep them f
 tessen scan
 ```
 
-> Named after the Japanese 鉄扇 (*tessen*), an iron war fan carried into places swords were forbidden. It looked like an ordinary fan. It was a weapon. So are the MCP servers hiding in your `claude_desktop_config.json`.
+> Named after the Japanese 鉄扇 (_tessen_), an iron war fan carried into places swords were forbidden. It looked like an ordinary fan. It was a weapon. So are the MCP servers hiding in your `claude_desktop_config.json`.
 
 ---
 
@@ -113,9 +115,9 @@ name: MCP Config Security
 on:
   pull_request:
     paths:
-      - '.mcp.json'
-      - '.cursor/mcp.json'
-      - '.claude/settings.json'
+      - ".mcp.json"
+      - ".cursor/mcp.json"
+      - ".claude/settings.json"
 
 jobs:
   scan:
@@ -124,7 +126,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: "3.11"
       - name: Install tessen
         run: |
           pip install git+https://github.com/SlimBenTanfous1/tessen-cli.git
@@ -164,12 +166,12 @@ Scan summary
 
 ## Supported clients
 
-| Client         | Config path                                  | Parser                |
-| -------------- | -------------------------------------------- | --------------------- |
+| Client         | Config path                                                                                                                                                                                   | Parser           |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
 | Claude Desktop | `~/.config/Claude/claude_desktop_config.json` (Linux)<br>`~/Library/Application Support/Claude/claude_desktop_config.json` (macOS)<br>`%APPDATA%\Claude\claude_desktop_config.json` (Windows) | `claude_desktop` |
-| Claude Code    | `<project>/.mcp.json`                        | `claude_code`         |
-| Cursor         | `<project>/.cursor/mcp.json`                 | `cursor`              |
-| Windsurf       | Planned for `v0.2`                           | —                     |
+| Claude Code    | `<project>/.mcp.json`                                                                                                                                                                         | `claude_code`    |
+| Cursor         | `<project>/.cursor/mcp.json`                                                                                                                                                                  | `cursor`         |
+| Windsurf       | Planned for `v0.2`                                                                                                                                                                            | —                |
 
 ---
 
@@ -227,6 +229,7 @@ Rules should be pure functions: no I/O, no state, no side effects. Same input �
 **`v0.1` (current) — foundation:** parsers for 3 clients, auto-detection, 3 detection rules, Rich terminal output, `--fail-on` for CI.
 
 **`v0.2` — coverage:**
+
 - 4 more rules: known-vulnerable MCP servers (CVE feed), HTTP transport without auth, dangerous auto-approve flags, hook injection in `.claude/settings.json`
 - JSON output format
 - SARIF output for GitHub Advanced Security compatibility
@@ -234,11 +237,13 @@ Rules should be pure functions: no I/O, no state, no side effects. Same input �
 - PyPI distribution (`pipx install tessen`)
 
 **`v0.3` — trust:**
+
 - GitHub Action for one-line CI integration
 - CVE feed as a subscribable JSON endpoint
 - First round of dogfooded findings on `awesome-mcp-servers`
 
 **Later:**
+
 - Custom rules via YAML
 - Baseline files (`.tessen-baseline`) to suppress known findings
 - Runtime hooks that observe tool calls at execution time
@@ -249,7 +254,7 @@ Anything you want prioritized? Open an issue.
 
 ## Why "Tessen"
 
-A *tessen* (鉄扇) is an iron folding fan carried by samurai as a concealed weapon into places where swords were forbidden — tea houses, temples, palaces. Ordinary-looking. Genuinely dangerous.
+A _tessen_ (鉄扇) is an iron folding fan carried by samurai as a concealed weapon into places where swords were forbidden — tea houses, temples, palaces. Ordinary-looking. Genuinely dangerous.
 
 Same shape as a poisoned MCP server: a small config file that looks like plumbing, and behaves like an attack.
 
