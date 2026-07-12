@@ -50,23 +50,17 @@ Two related detections. First, invisible Unicode characters (categories Cf and C
 
 ## Install
 
-**From source (currently the only path):**
-
 ```bash
-git clone https://github.com/SlimBenTanfous1/tessen-cli.git
-cd tessen-cli
-uv pip install -e .
+pipx install tessen-cli
 ```
 
-Requires Python 3.11 or newer. Uses [uv](https://docs.astral.sh/uv/) as the package manager — install with `curl -LsSf https://astral.sh/uv/install.sh | sh`.
-
-**PyPI distribution is planned for `v0.2`.** Once published:
+Or with pip:
 
 ```bash
-pipx install tessen  # coming soon
+pip install tessen-cli
 ```
 
----
+Requires Python 3.11+.
 
 ## Usage
 
