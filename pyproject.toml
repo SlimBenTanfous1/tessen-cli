@@ -1,5 +1,5 @@
 [project]
-name = "tessen"
+name = "tessen-cli"
 version = "0.1.0"
 description = "Security scanner for AI agent configurations (MCP servers, Claude Desktop, Cursor, Claude Code, Windsurf)."
 readme = "README.md"
@@ -32,13 +32,16 @@ dependencies = [
 tessen = "tessen.cli:app"
 
 [project.urls]
-Homepage = "https://tessen.dev"
-Repository = "https://github.com/tessen-sec/tessen"
-Issues = "https://github.com/tessen-sec/tessen/issues"
+Homepage = "https://github.com/SlimBenTanfous1/tessen-cli"
+Repository = "https://github.com/SlimBenTanfous1/tessen-cli"
+Issues = "https://github.com/SlimBenTanfous1/tessen-cli/issues"
 
 [build-system]
 requires = ["uv_build>=0.11.24,<0.12.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "tessen"
 
 [dependency-groups]
 dev = [
