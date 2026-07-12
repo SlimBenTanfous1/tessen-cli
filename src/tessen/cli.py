@@ -6,9 +6,11 @@ from pathlib import Path
 
 import typer
 from rich.console import Console
+from rich.table import Table
 
 from tessen import __version__
 from tessen.output.human import render_findings, render_scan_summary
+from tessen.output.json_output import render_json
 from tessen.parsers.auto import auto_detect_and_parse
 from tessen.parsers.common import ParseError
 from tessen.parsers.claude_desktop import parse_claude_desktop
@@ -66,31 +68,44 @@ def scan(
         resolve_path=True,
     ),
     client: str | None = typer.Option(
-        None,
-        "--client",
-        "-c",
+        None, "--client", "-c",
         help="Force a specific parser: claude_desktop, claude_code, or cursor.",
     ),
+    output: str = typer.Option(
+        "human", "--output", "-o",
+        help="Output format: human (default) or json.",
+    ),
     fail_on: str = typer.Option(
-        "high",
-        "--fail-on",
-        help="Exit non-zero if any finding at or above this severity is found. "
-        "One of: critical, high, medium, low, never.",
+        "high", "--fail-on",
+        help="Exit non-zero if any finding at or above this severity. "
+             "One of: critical, high, medium, low, never.",
     ),
 ) -> None:
     """Scan MCP configurations for vulnerabilities."""
+    if output not in ("human", "json"):
+        error_console.print(
+            f"[bold red]error:[/bold red] Unknown output format: {output!r}. "
+            f"Use 'human' or 'json'."
+        )
+        raise typer.Exit(code=2)
+
     try:
         if path is None:
-            console.print("[bold cyan]tessen[/bold cyan] auto-detecting MCP configs...")
+            if output == "human":
+                console.print("[bold cyan]tessen[/bold cyan] auto-detecting MCP configs...")
             results = auto_detect_and_parse()
             if not results:
-                console.print(
-                    "[yellow]No MCP configs found.[/yellow] "
-                    "Try passing a path explicitly."
-                )
+                if output == "human":
+                    console.print(
+                        "[yellow]No MCP configs found.[/yellow] "
+                        "Try passing a path explicitly."
+                    )
+                else:
+                    print(render_json({}))
                 raise typer.Exit(code=0)
         else:
-            console.print(f"[bold cyan]tessen[/bold cyan] scanning [dim]{path}[/dim]")
+            if output == "human":
+                console.print(f"[bold cyan]tessen[/bold cyan] scanning [dim]{path}[/dim]")
             parser_fn = _resolve_parser(path, client)
             results = [parser_fn(path)]
     except ParseError as e:
@@ -99,21 +114,57 @@ def scan(
 
     engine = RuleEngine(BUILTIN_RULES)
     all_findings: list[Finding] = []
+    findings_by_source: dict[str, list[Finding]] = {}
 
     for result in results:
         label = CLIENT_LABELS.get(result.client_type, result.client_type)
         source = f"{label} ({result.source_path})"
         findings = engine.run(result)
-        render_findings(console, findings, source)
+        findings_by_source[source] = findings
         all_findings.extend(findings)
 
-    render_scan_summary(console, all_findings)
+    if output == "json":
+        print(render_json(findings_by_source))
+    else:
+        for source, findings in findings_by_source.items():
+            render_findings(console, findings, source)
+        render_scan_summary(console, all_findings)
 
     _exit_with_severity(all_findings, fail_on)
 
 
+@app.command(name="rules")
+def list_rules() -> None:
+    """List all available detection rules."""
+    table = Table(
+        title=f"{len(BUILTIN_RULES)} detection rules",
+        title_style="bold",
+        show_lines=False,
+    )
+    table.add_column("ID", style="cyan", no_wrap=True)
+    table.add_column("Severity", no_wrap=True)
+    table.add_column("Description")
+
+    severity_styles = {
+        Severity.CRITICAL: "bold red",
+        Severity.HIGH: "bold yellow",
+        Severity.MEDIUM: "cyan",
+        Severity.LOW: "dim",
+    }
+
+    for rule in BUILTIN_RULES:
+        meta = rule.METADATA
+        style = severity_styles.get(meta.severity, "")
+        table.add_row(
+            meta.id,
+            f"[{style}]{meta.severity.value}[/{style}]",
+            meta.description[:80] + ("..." if len(meta.description) > 80 else ""),
+        )
+
+    console.print(table)
+
+
 def _exit_with_severity(findings: list[Finding], fail_on: str) -> None:
-    """Exit with code 1 if any finding meets or exceeds the fail_on threshold."""
     if fail_on == "never":
         raise typer.Exit(code=0)
 
