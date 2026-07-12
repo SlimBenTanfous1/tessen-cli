@@ -68,17 +68,22 @@ def scan(
         resolve_path=True,
     ),
     client: str | None = typer.Option(
-        None, "--client", "-c",
+        None,
+        "--client",
+        "-c",
         help="Force a specific parser: claude_desktop, claude_code, or cursor.",
     ),
     output: str = typer.Option(
-        "human", "--output", "-o",
+        "human",
+        "--output",
+        "-o",
         help="Output format: human (default) or json.",
     ),
     fail_on: str = typer.Option(
-        "high", "--fail-on",
+        "high",
+        "--fail-on",
         help="Exit non-zero if any finding at or above this severity. "
-             "One of: critical, high, medium, low, never.",
+        "One of: critical, high, medium, low, never.",
     ),
 ) -> None:
     """Scan MCP configurations for vulnerabilities."""
@@ -92,7 +97,9 @@ def scan(
     try:
         if path is None:
             if output == "human":
-                console.print("[bold cyan]tessen[/bold cyan] auto-detecting MCP configs...")
+                console.print(
+                    "[bold cyan]tessen[/bold cyan] auto-detecting MCP configs..."
+                )
             results = auto_detect_and_parse()
             if not results:
                 if output == "human":
@@ -105,7 +112,9 @@ def scan(
                 raise typer.Exit(code=0)
         else:
             if output == "human":
-                console.print(f"[bold cyan]tessen[/bold cyan] scanning [dim]{path}[/dim]")
+                console.print(
+                    f"[bold cyan]tessen[/bold cyan] scanning [dim]{path}[/dim]"
+                )
             parser_fn = _resolve_parser(path, client)
             results = [parser_fn(path)]
     except ParseError as e:
