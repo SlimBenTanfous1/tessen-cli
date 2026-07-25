@@ -9,6 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Literal
 
+# pyrefly: ignore [missing-import]
 from pydantic import BaseModel, ConfigDict, Field
 
 ClientType = Literal["claude_desktop", "claude_code", "cursor"]
@@ -20,7 +21,8 @@ class MCPServerEntry(BaseModel):
     model_config = ConfigDict(extra="allow")
 
     # SECURITY: command itself can be malicious (typosquatted packages).
-    command: str
+    # Optional because remote HTTP servers use url instead of command.
+    command: str | None = None
 
     # SECURITY: arg injection, attacker-controlled paths, dangerous flags.
     args: list[str] = Field(default_factory=list)
@@ -28,8 +30,12 @@ class MCPServerEntry(BaseModel):
     # SECURITY: secrets in cleartext (API keys, tokens, passwords).
     env: dict[str, str] = Field(default_factory=dict)
 
+    # Transport type — stdio for local, http/sse for remote.
     # SECURITY: HTTP transport without auth = remote access risk.
     transport: Literal["stdio", "http", "sse"] | None = None
+
+    # For remote servers using the newer format
+    type: Literal["stdio", "http", "sse"] | None = None
 
     url: str | None = None
 

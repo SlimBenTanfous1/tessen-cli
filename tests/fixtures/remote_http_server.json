@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "mcp-docs": {
+      "type": "http",
+      "url": "https://modelcontextprotocol.io/mcp"
+    },
+    "private-api": {
+      "type": "http",
+      "url": "http://192.168.1.100:8080/mcp"
+    }
+  }
+}

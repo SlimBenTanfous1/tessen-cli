@@ -36,6 +36,10 @@ class DangerousCommandRule(Rule):
         findings: list[Finding] = []
 
         for server_name, server in result.config.mcpServers.items():
+            # Skip remote servers that use 'url' instead of 'command'
+            if server.command is None:
+                continue
+
             cmd = server.command.strip()
             cmd_base = cmd.rsplit("/", 1)[-1]  # e.g. /bin/bash -> bash
 

@@ -12,6 +12,7 @@ from tessen.rules.builtin.known_vulnerable import KnownVulnerableServerRule
 from tessen.rules.builtin.http_no_auth import HttpNoAuthRule
 from tessen.rules.builtin.auto_approve import AutoApproveRule
 from tessen.rules.builtin.hook_injection import HookInjectionRule
+from tessen.rules.builtin.dangerous_command import DangerousCommandRule
 from tessen.rules.engine import RuleEngine
 from tessen.rules.models import Severity
 
@@ -150,4 +151,25 @@ class TestFullEngineAdvanced:
         result = _parse("claude_desktop_clean.json")
         engine = RuleEngine(BUILTIN_RULES)
         findings = engine.run(result)
+        assert findings == []
+
+
+class TestRemoteHttpFormat:
+    def test_parses_remote_format_without_crashing(self):
+        result = _parse("remote_http_server.json")
+        assert result.server_count == 2
+
+    def test_remote_http_no_auth_fires(self):
+        result = _parse("remote_http_server.json")
+        findings = HttpNoAuthRule().check(result)
+        assert len(findings) >= 1
+
+    def test_dangerous_command_skips_remote(self):
+        result = _parse("remote_http_server.json")
+        findings = DangerousCommandRule().check(result)
+        assert findings == []
+
+    def test_known_vulnerable_skips_remote(self):
+        result = _parse("remote_http_server.json")
+        findings = KnownVulnerableServerRule().check(result)
         assert findings == []

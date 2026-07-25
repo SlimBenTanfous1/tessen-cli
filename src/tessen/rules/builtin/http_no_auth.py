@@ -41,6 +41,7 @@ class HttpNoAuthRule(Rule):
         findings: list[Finding] = []
 
         for server_name, server in result.config.mcpServers.items():
+            extra = server.model_extra or {}
             # Only applies to HTTP/SSE transports
             transport = getattr(server, "transport", None)
             url = getattr(server, "url", None)
@@ -48,7 +49,7 @@ class HttpNoAuthRule(Rule):
             # Also check extra fields (Pydantic extra="allow") for transport/url
             extra = server.model_extra or {}
             if transport is None:
-                transport = extra.get("transport")
+                transport = server.type or extra.get("transport") or extra.get("type")
             if url is None:
                 url = extra.get("url")
 

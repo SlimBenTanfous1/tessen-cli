@@ -102,6 +102,8 @@ class KnownVulnerableServerRule(Rule):
         findings: list[Finding] = []
 
         for server_name, server in result.config.mcpServers.items():
+            if server.command is None:
+                continue
             package = self._extract_package(server.command, server.args)
             if package is None:
                 continue
