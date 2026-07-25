@@ -1,6 +1,6 @@
 [project]
 name = "tessen-cli"
-version = "0.1.0"
+version = "0.1.1"
 description = "Security scanner for AI agent configurations (MCP servers, Claude Desktop, Cursor, Claude Code, Windsurf)."
 readme = "README.md"
 license = "MIT"
