@@ -1,267 +1,322 @@
-# tessen
+# Tessen
 
-![CI](https://github.com/SlimBenTanfous1/tessen-cli/actions/workflows/ci.yml/badge.svg)
+**Security for the next generation of AI agents.**
 
-**Security scanner for AI agent configurations.**
+[![CI](https://github.com/SlimBenTanfous1/tessen-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/SlimBenTanfous1/tessen-cli/actions/workflows/ci.yml)
+![Version](https://img.shields.io/badge/version-0.1.2-blue)
+![Status](https://img.shields.io/badge/status-alpha-orange)
+![Python](https://img.shields.io/badge/python-3.11%2B-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
 
-Tessen scans MCP (Model Context Protocol) configurations — the files that tell Claude Desktop, Claude Code, Cursor, and Windsurf which tools to load — for vulnerabilities that current tooling misses: plaintext credentials, dangerous invocation patterns, invisible Unicode instruction carriers, and filesystem-wide access grants.
+Tessen is an open-source security scanner for AI agent configurations, with an initial focus on the Model Context Protocol (MCP).
 
-Point it at your config, get findings in seconds, wire it into CI to keep them from coming back.
+It helps developers and security teams identify potentially dangerous configurations, exposed credentials, vulnerable integrations and excessive permissions before they reach production.
 
-```
+```bash
 tessen scan
 ```
 
-> Named after the Japanese 鉄扇 (_tessen_), an iron war fan carried into places swords were forbidden. It looked like an ordinary fan. It was a weapon. So are the MCP servers hiding in your `claude_desktop_config.json`.
-
 ---
 
-## Status
+## The Problem
 
-**Alpha** (`v0.1.0`). The scanner works, the tests pass, but it hasn't been published to PyPI yet and the ruleset is small. Expect breaking changes to the rule format and CLI flags before `v0.2`. If you use it, run it locally, don't wire it into production CI yet.
+AI agents are evolving from conversational assistants into autonomous systems capable of interacting with external tools, APIs, databases and local environments.
 
-Current coverage: **3 built-in rules**, **3 client formats**, **26 tests**.
+The Model Context Protocol enables these integrations, but also introduces new security risks:
 
----
+- Exposed API keys and credentials
+- Dangerous command execution
+- Software supply chain vulnerabilities
+- Excessive filesystem permissions
+- Hidden Unicode characters
+- Insecure authentication configurations
+- Unsafe automatic tool approvals
 
-## What it catches
+Traditional security tooling may not adequately cover these agent-specific configuration risks.
 
-Every finding includes a severity, location in the config, message explaining the issue, and a remediation suggestion.
+Tessen aims to address this gap.
 
-### `tessen-secrets-in-env` — plaintext credentials
+## Current Status
 
-Detects API keys and tokens stored directly in MCP server environment variables. Recognizes patterns from GitHub (`ghp_`, `github_pat_`, `gho_`), Anthropic, OpenAI, AWS access keys, Google API keys, Slack tokens, Linear, and SendGrid. Distinguishes real secrets from environment variable references (`${VAR}`), placeholders (`<YOUR_KEY>`), and common redaction markers (`REDACTED`, `PLACEHOLDER`).
+Tessen is currently in **alpha (v0.1.2)**.
 
-**Severity:** `critical`
+| Capability | Status |
+|---|---|
+| Built-in detection rules | 7 |
+| Supported AI clients | 3 |
+| Automatic configuration discovery | Available |
+| Human-readable reports | Available |
+| JSON reports | Available |
+| Severity-based exit codes | Available |
+| Extensible rule engine | Available |
+| CI/CD integration foundations | Available |
+| Runtime monitoring | Planned |
+| Enterprise dashboard | Proposed |
 
-### `tessen-dangerous-command` — shell wrappers and curl-pipe-shell
+Tessen currently performs static configuration analysis. It does not execute MCP servers or verify exploitability.
 
-Flags MCP servers invoked through a shell interpreter (`bash`, `sh`, `zsh`, `pwsh`, `cmd.exe`), which grants the server arbitrary command execution and makes any prompt injection catastrophic. Also detects `curl | sh`-style patterns that fetch and execute unverified remote code — a supply-chain risk that has produced multiple real-world incidents in 2025-2026.
+## Detection Rules
 
-**Severity:** `high` (shell wrappers), `critical` (curl-pipe-shell)
+| Rule | Description |
+|---|---|
+| Secrets in environment | Detects potentially exposed API keys and credentials |
+| Dangerous commands | Flags risky shell wrappers and remote code execution patterns |
+| Suspicious arguments | Detects invisible Unicode characters and excessive filesystem access |
+| Known vulnerable servers | Matches configured packages against a bundled vulnerability list |
+| HTTP without authentication | Identifies remote configurations without visible authentication indicators |
+| Automatic approvals | Flags potentially unsafe automatic tool approvals |
+| Hook injection | Detects suspicious hook fields and execution patterns |
 
-### `tessen-suspicious-args` — Unicode injection and overbroad scopes
+Findings include severity, location, explanation and remediation guidance.
 
-Two related detections. First, invisible Unicode characters (categories Cf and Cc — zero-width spaces, bidi overrides, format characters) in server arguments, which are the primary carrier for hidden prompt injection instructions. Second, filesystem-wide access grants like `/`, `/home`, or `~` passed to filesystem MCP servers.
+## Supported Clients
 
-**Severity:** `critical` (invisible Unicode), `high` (filesystem grants)
+| Client | Support |
+|---|---|
+| Claude Desktop | Available |
+| Claude Code | Available |
+| Cursor | Available |
+| Windsurf | Planned |
 
----
+## Installation
 
-## Install
+Requires Python 3.11 or later.
+
+Install directly from GitHub:
 
 ```bash
-pipx install tessen-cli
+pipx install git+https://github.com/SlimBenTanfous1/tessen-cli.git
 ```
 
-Or with pip:
+Alternatively:
 
 ```bash
-pip install tessen-cli
+pip install git+https://github.com/SlimBenTanfous1/tessen-cli.git
 ```
-
-Requires Python 3.11+.
 
 ## Usage
 
-### Auto-detect and scan everything
+### Automatically discover and scan configurations
 
 ```bash
 tessen scan
 ```
 
-Walks the project tree upward from the current directory looking for `.mcp.json` (Claude Code) and `.cursor/mcp.json` (Cursor), then checks the OS-specific location for Claude Desktop (`~/.config/Claude/claude_desktop_config.json` on Linux, `~/Library/Application Support/Claude/claude_desktop_config.json` on macOS, `%APPDATA%\Claude\claude_desktop_config.json` on Windows). Scans every config it finds.
-
-### Scan a specific file
+### Scan a specific configuration
 
 ```bash
-tessen scan path/to/claude_desktop_config.json
+tessen scan path/to/config.json
+```
+
+### Specify an AI client
+
+```bash
 tessen scan .cursor/mcp.json --client cursor
 ```
 
-The `--client` flag forces a specific parser when the filename doesn't match convention. Valid values: `claude_desktop`, `claude_code`, `cursor`.
-
-### Version
+### Export machine-readable results
 
 ```bash
-tessen version
+tessen scan --output json
 ```
 
----
+### List available detection rules
 
-## CI integration
+```bash
+tessen rules
+```
 
-Tessen exits non-zero when it finds issues at or above a severity threshold. This is the mechanism to keep vulnerable configs out of your `main` branch.
+### Configure the severity threshold
 
 ```bash
 tessen scan --fail-on high
 ```
 
-Exit codes: `0` for clean, `1` when the threshold is met, `2` for invalid flag values.
+### Display the current version
 
-Valid `--fail-on` values: `critical`, `high`, `medium`, `low`, `never`.
+```bash
+tessen version
+```
 
-**GitHub Actions example** (roughly — this pipeline hasn't been dogfooded yet):
+## CI/CD Integration
+
+Tessen is designed to support preventive security checks within development workflows.
+
+Its severity-based exit codes allow teams to integrate configuration scanning into automated pipelines.
+
+Example GitHub Actions workflow:
 
 ```yaml
-name: MCP Config Security
+name: MCP Configuration Security
 
 on:
   pull_request:
-    paths:
-      - ".mcp.json"
-      - ".cursor/mcp.json"
-      - ".claude/settings.json"
+  push:
+    branches: [main]
 
 jobs:
-  scan:
+  security-scan:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install tessen
+
+      - name: Install Tessen
         run: |
           pip install git+https://github.com/SlimBenTanfous1/tessen-cli.git
-      - name: Scan MCP configs
+
+      - name: Scan MCP configurations
         run: tessen scan --fail-on high
 ```
 
----
+This workflow is illustrative and should be validated against your environment before production use.
 
-## Example output
+## Architecture
 
-Scanning a config with three planted issues (real GitHub PAT, bash wrapper, filesystem-wide grant):
+Tessen uses a modular architecture designed to support additional clients, detection rules and reporting formats.
 
-```
-tessen scanning /path/to/claude_desktop_with_secrets.json
-
-Findings for Claude Desktop  1 critical · 2 high
-
-╭─ ● [CRITICAL] GitHub Personal Access Token exposed in plaintext ─────╮
-│ The env var 'GITHUB_PERSONAL_ACCESS_TOKEN' in server                 │
-│ 'github_real_leak' contains a value matching a GitHub Personal       │
-│ Access Token pattern.                                                │
-│                                                                      │
-│ Location:    mcpServers.github_real_leak.env.GITHUB_PERSONAL_...     │
-│ Rule:        tessen-secrets-in-env                                   │
-│ Remediation: Move the secret to a secure store (1Password, Vault,    │
-│              or OS keychain) and reference it via ${VAR_NAME}.       │
-╰──────────────────────────────────────────────────────────────────────╯
-
-Scan summary
-  Total findings: 3
-  Critical  1
-  High      2
+```mermaid
+flowchart TD
+    A[MCP Configurations] --> B[Client Detection and Parsers]
+    B --> C[Normalized Configuration]
+    C --> D[Security Rule Engine]
+    D --> E[Security Findings]
+    E --> F[Terminal Report]
+    E --> G[JSON Report]
+    E --> H[CI/CD Exit Codes]
 ```
 
----
-
-## Supported clients
-
-| Client         | Config path                                                                                                                                                                                   | Parser           |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| Claude Desktop | `~/.config/Claude/claude_desktop_config.json` (Linux)<br>`~/Library/Application Support/Claude/claude_desktop_config.json` (macOS)<br>`%APPDATA%\Claude\claude_desktop_config.json` (Windows) | `claude_desktop` |
-| Claude Code    | `<project>/.mcp.json`                                                                                                                                                                         | `claude_code`    |
-| Cursor         | `<project>/.cursor/mcp.json`                                                                                                                                                                  | `cursor`         |
-| Windsurf       | Planned for `v0.2`                                                                                                                                                                            | —                |
-
----
+The detection engine is separated from configuration parsing and reporting, providing a foundation for future extensibility.
 
 ## Development
+
+Clone the repository:
 
 ```bash
 git clone https://github.com/SlimBenTanfous1/tessen-cli.git
 cd tessen-cli
-uv sync                       # install runtime + dev deps
-source .venv/bin/activate     # or use `uv run <command>`
-
-# Run the test suite
-pytest tests/ -v
-
-# Run tessen against test fixtures
-tessen scan tests/fixtures/claude_desktop_with_secrets.json
-tessen scan tests/fixtures/claude_desktop_clean.json
 ```
 
-### Project layout
+Install dependencies:
 
-```
-tessen-cli/
-├── src/tessen/
-│   ├── cli.py                # Typer app: scan + version + --fail-on
-│   ├── models.py             # MCPConfig, ParseResult, ClientType
-│   ├── output/human.py       # Rich severity panels
-│   ├── parsers/
-│   │   ├── common.py         # Shared JSON+Pydantic parse logic
-│   │   ├── claude_desktop.py
-│   │   ├── claude_code.py    # + walker for .mcp.json
-│   │   ├── cursor.py         # + walker for .cursor/mcp.json
-│   │   └── auto.py           # Multi-client auto-detection
-│   └── rules/
-│       ├── base.py           # Rule ABC
-│       ├── engine.py         # RuleEngine with buggy-rule isolation
-│       ├── models.py         # Finding, Severity, RuleMetadata
-│       └── builtin/          # Built-in detection rules
-└── tests/                    # 26 tests, ~0.3s runtime
+```bash
+uv sync
 ```
 
-### Adding a rule
+Run tests:
 
-1. Create `src/tessen/rules/builtin/your_rule.py`
-2. Subclass `Rule`, define `METADATA`, implement `check(result) -> list[Finding]`
-3. Register it in `src/tessen/rules/builtin/__init__.py` (`BUILTIN_RULES` list)
-4. Add tests in `tests/test_rules.py`
+```bash
+uv run pytest tests/ -v
+```
 
-Rules should be pure functions: no I/O, no state, no side effects. Same input → same output.
+Run linting:
 
----
+```bash
+uv run ruff check src/ tests/
+```
+
+Run type checking:
+
+```bash
+uv run mypy src/tessen/ --ignore-missing-imports
+```
+
+## Security Limitations
+
+Tessen is an early-stage security research and development project.
+
+- Detection rules may produce false positives and false negatives.
+- Vulnerable package detection does not yet evaluate affected version ranges.
+- Authentication detection is heuristic.
+- Vulnerability references require continued validation.
+- Runtime behavior is not currently monitored.
+- A clean scan does not guarantee a secure configuration.
+
+Tessen should complement, not replace, established security practices and manual security reviews.
 
 ## Roadmap
 
-**`v0.1` (current) — foundation:** parsers for 3 clients, auto-detection, 3 detection rules, Rich terminal output, `--fail-on` for CI.
+### Phase 1 — Strengthen the Foundation
 
-**`v0.2` — coverage:**
+- [x] Modular detection engine
+- [x] Three AI client parsers
+- [x] Seven built-in detection rules
+- [x] JSON reporting
+- [x] Severity-based exit codes
+- [ ] Validate vulnerability references
+- [ ] Version-aware vulnerability detection
+- [ ] Expand regression test coverage
+- [ ] Improve detection accuracy
 
-- 4 more rules: known-vulnerable MCP servers (CVE feed), HTTP transport without auth, dangerous auto-approve flags, hook injection in `.claude/settings.json`
-- JSON output format
-- SARIF output for GitHub Advanced Security compatibility
-- Windsurf parser
-- PyPI distribution (`pipx install tessen`)
+### Phase 2 — Developer Adoption
 
-**`v0.3` — trust:**
+- [ ] PyPI distribution
+- [ ] Dedicated GitHub Action
+- [ ] SARIF reporting
+- [ ] Additional AI client support
+- [ ] Custom security rules
+- [ ] Maintained vulnerability intelligence feed
 
-- GitHub Action for one-line CI integration
-- CVE feed as a subscribable JSON endpoint
-- First round of dogfooded findings on `awesome-mcp-servers`
+### Phase 3 — Enterprise Security
 
-**Later:**
+Proposed long-term capabilities:
 
-- Custom rules via YAML
-- Baseline files (`.tessen-baseline`) to suppress known findings
-- Runtime hooks that observe tool calls at execution time
+- [ ] Centralized security dashboard
+- [ ] Organization-wide MCP inventory
+- [ ] Security policy enforcement
+- [ ] Continuous configuration monitoring
+- [ ] Runtime security research
+- [ ] Enterprise governance and compliance reporting
 
-Anything you want prioritized? Open an issue.
+## Vision
 
----
+**Make AI agent integrations as routinely security-scanned as traditional software.**
 
-## Why "Tessen"
+Tessen's long-term ambition is to evolve from an open-source configuration scanner into a comprehensive security platform for AI agent ecosystems.
 
-A _tessen_ (鉄扇) is an iron folding fan carried by samurai as a concealed weapon into places where swords were forbidden — tea houses, temples, palaces. Ordinary-looking. Genuinely dangerous.
+The project explores an open-source foundation combined with potential enterprise capabilities for centralized visibility, policy enforcement and security governance.
 
-Same shape as a poisoned MCP server: a small config file that looks like plumbing, and behaves like an attack.
+The goal is to help organizations adopt AI agents securely, responsibly and at scale.
 
----
+## Early Adopters & Collaboration
+
+Tessen is actively seeking feedback from:
+
+- AI and MCP developers
+- Cybersecurity researchers
+- DevSecOps engineers
+- AI infrastructure teams
+- Technology startups
+- Potential early adopters and design partners
+
+If you are building AI-powered applications or integrating MCP servers into your workflows, your feedback is welcome.
+
+Open an issue to share ideas, report bugs or discuss potential collaboration.
+
+## Why Tessen?
+
+A tessen (鉄扇) is a traditional Japanese iron fan that could conceal a weapon within an ordinary-looking object.
+
+The name reflects a fundamental security principle:
+
+**What appears harmless may conceal significant risk.**
+
+The same principle applies to AI agent configurations and trusted integrations.
+
+## Author
+
+Built by [Slim Ben Tanfous](https://github.com/SlimBenTanfous1), a cybersecurity engineer focused on infrastructure security, DevSecOps and emerging AI security challenges.
 
 ## License
 
-MIT. See [LICENSE](./LICENSE).
+Tessen is released under the MIT License.
+
+See [LICENSE](./LICENSE) for details.
 
 ---
 
-## About
-
-Built by [Slim Ben Tanfous](https://github.com/SlimBenTanfous1) — cybersecurity engineer at BrightByDesign (Zero Trust infrastructure, CI/CD security), joining the ESGI Paris Master's in Cybersecurity in September 2026. Prior: CCNA, CyberOps Associate, AWS Cloud Security Foundations, OCI Foundations.
-
-Reach out: [github.com/SlimBenTanfous1](https://github.com/SlimBenTanfous1)
+**Tessen — Building trust into AI agent ecosystems.**
